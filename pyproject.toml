@@ -1,0 +1,130 @@
+[project]
+name = "fastapi-template"
+version = "1.0.0"
+description = "A modern, production-ready FastAPI template with clean architecture and A2A protocol support"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.119.1",
+    "uvicorn[standard]>=0.38.0",
+    "sqlalchemy>=2.0.44",
+    "psycopg2-binary>=2.9.11",
+    "python-dotenv>=1.1.1",
+    "pydantic-settings>=2.11.0",
+    "pydantic>=2.12.3",
+    # A2A Protocol Dependencies
+    "sse-starlette>=2.2.1",
+    "httpx>=0.28.1",
+    # Google ADK for A2A integration
+    "google-adk>=0.5.0",
+    # Optional: JWT authentication
+    "pyjwt>=2.10.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black>=25.9.0",
+    "isort>=7.0.0",
+    "pre-commit>=4.3.0",
+    "ruff>=0.8.6",
+    "mypy>=1.19.0",
+    "bandit[toml]>=1.8.2",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0.0",
+    "httpx>=0.28.1",
+    "types-requests>=2.32.0",
+]
+
+[tool.black]
+line-length = 120
+target-version = ['py313']
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+# Enable pycodestyle (`E`) and Pyflakes (`F`) codes by default
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # Pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    # Allow non-abstract empty methods in abstract base classes
+    "B027",
+    # Allow boolean positional values in function calls, like `dict.get(... True)`
+    "FBT003",
+    # Ignore checks for possible passwords
+    "S105", "S106", "S107",
+    # Ignore complexity
+    "C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915",
+    # Allow Depends/Query in function argument defaults (FastAPI pattern)
+    "B008",
+    # Allow Generic subclass (SQLAlchemy/Pydantic pattern)
+    "UP046",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests can use magic values, assertions, and imports
+"tests/**/*" = ["PLR2004", "S101", "TID252"]
+# Examples and scripts can print
+"scripts/**/*" = ["T201"]
+"examples/**/*" = ["T201"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = false
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = false
+ignore_missing_imports = true
+explicit_package_bases = true
+# Disable strict checks for Pydantic models and SQLAlchemy
+disable_error_code = [
+    "call-arg",      # Pydantic models with defaults
+    "assignment",    # SQLAlchemy Column assignments
+    "var-annotated", # Dynamic type annotations
+    "attr-defined",  # Dynamic attributes
+    "union-attr",    # Optional attribute access
+    "arg-type",      # Flexible argument types
+    "return-value",  # Flexible return types
+    "misc",          # Miscellaneous issues
+    "method-assign", # Method assignment patterns
+]
+exclude = [
+    "tests/",
+    ".venv/",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "app/a2a/examples"]
+skips = ["B101", "B307"]  # B101: assert_used, B307: eval in examples
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "tests/*",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
